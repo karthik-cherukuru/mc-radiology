@@ -1,0 +1,6 @@
+,mean_delta,improved,p_wilcoxon
+image_auroc,0.82,5/12,0.9097
+image_f1,0.54,6/12,0.8071
+pixel_auroc,0.01,7/12,0.9097
+pixel_f1,2.53,8/12,0.3394
+aupro,-0.42,6/12,0.791

@@ -1,0 +1,240 @@
+{
+  "summary_visa": {
+    "image_auroc": {
+      "+MS": 87.18,
+      "+MS+DV": 86.25,
+      "Full (+XC)": 87.5,
+      "Full no-FG": 86.86,
+      "Full \u2212DV": 88.39,
+      "Full \u2212EC": 86.48,
+      "Full \u2212MS": 86.48,
+      "HR-896 (+DV+EC)": 91.17,
+      "MS+EC (strict, no DV)": 88.06,
+      "RADIOlogy (base)": 85.43,
+      "Strict (MS+DV+EC)": 86.83,
+      "base +DV": 84.75,
+      "base +EC": 86.02,
+      "base +XC": 86.11,
+      "max-fuse (strict)": 85.97
+    },
+    "image_f1": {
+      "+MS": 84.11,
+      "+MS+DV": 83.69,
+      "Full (+XC)": 84.93,
+      "Full no-FG": 84.43,
+      "Full \u2212DV": 84.92,
+      "Full \u2212EC": 84.21,
+      "Full \u2212MS": 84.13,
+      "HR-896 (+DV+EC)": 87.59,
+      "MS+EC (strict, no DV)": 84.66,
+      "RADIOlogy (base)": 83.14,
+      "Strict (MS+DV+EC)": 83.85,
+      "base +DV": 82.79,
+      "base +EC": 83.39,
+      "base +XC": 83.92,
+      "max-fuse (strict)": 83.48
+    },
+    "pixel_auroc": {
+      "+MS": 95.21,
+      "+MS+DV": 93.73,
+      "Full (+XC)": 97.27,
+      "Full no-FG": 95.56,
+      "Full \u2212DV": 97.99,
+      "Full \u2212EC": 97.27,
+      "Full \u2212MS": 96.46,
+      "HR-896 (+DV+EC)": 94.11,
+      "MS+EC (strict, no DV)": 95.21,
+      "RADIOlogy (base)": 93.71,
+      "Strict (MS+DV+EC)": 93.73,
+      "base +DV": 91.73,
+      "base +EC": 93.71,
+      "base +XC": 97.41,
+      "max-fuse (strict)": 93.65
+    },
+    "pixel_f1": {
+      "+MS": 26.21,
+      "+MS+DV": 22.99,
+      "Full (+XC)": 43.8,
+      "Full no-FG": 39.91,
+      "Full \u2212DV": 44.86,
+      "Full \u2212EC": 43.8,
+      "Full \u2212MS": 42.71,
+      "HR-896 (+DV+EC)": 18.05,
+      "MS+EC (strict, no DV)": 26.21,
+      "RADIOlogy (base)": 20.46,
+      "Strict (MS+DV+EC)": 22.99,
+      "base +DV": 17.55,
+      "base +EC": 20.46,
+      "base +XC": 43.63,
+      "max-fuse (strict)": 21.44
+    },
+    "aupro": {
+      "+MS": 88.64,
+      "+MS+DV": 82.64,
+      "Full (+XC)": 85.48,
+      "Full no-FG": 75.76,
+      "Full \u2212DV": 89.18,
+      "Full \u2212EC": 85.48,
+      "Full \u2212MS": 81.22,
+      "HR-896 (+DV+EC)": 78.83,
+      "MS+EC (strict, no DV)": 88.64,
+      "RADIOlogy (base)": 83.06,
+      "Strict (MS+DV+EC)": 82.64,
+      "base +DV": 75.29,
+      "base +EC": 83.06,
+      "base +XC": 85.36,
+      "max-fuse (strict)": 82.33
+    }
+  },
+  "stats": {
+    "+MS vs base": {
+      "mean_delta": {
+        "image_auroc": 1.75,
+        "image_f1": 0.97,
+        "pixel_auroc": 1.5,
+        "pixel_f1": 5.75,
+        "aupro": 5.57
+      },
+      "improved": {
+        "image_auroc": "7/12",
+        "image_f1": "7/12",
+        "pixel_auroc": "11/12",
+        "pixel_f1": "11/12",
+        "aupro": "11/12"
+      },
+      "p_wilcoxon": {
+        "image_auroc": 0.1763,
+        "image_f1": 0.5186,
+        "pixel_auroc": 0.0015,
+        "pixel_f1": 0.0024,
+        "aupro": 0.001
+      }
+    },
+    "+MS+DV vs base": {
+      "mean_delta": {
+        "image_auroc": 0.82,
+        "image_f1": 0.54,
+        "pixel_auroc": 0.01,
+        "pixel_f1": 2.53,
+        "aupro": -0.42
+      },
+      "improved": {
+        "image_auroc": "5/12",
+        "image_f1": "6/12",
+        "pixel_auroc": "7/12",
+        "pixel_f1": "8/12",
+        "aupro": "6/12"
+      },
+      "p_wilcoxon": {
+        "image_auroc": 0.9097,
+        "image_f1": 0.8071,
+        "pixel_auroc": 0.9097,
+        "pixel_f1": 0.3394,
+        "aupro": 0.791
+      }
+    },
+    "Strict (MS+DV+EC) vs base": {
+      "mean_delta": {
+        "image_auroc": 1.4,
+        "image_f1": 0.71,
+        "pixel_auroc": 0.01,
+        "pixel_f1": 2.53,
+        "aupro": -0.42
+      },
+      "improved": {
+        "image_auroc": "6/12",
+        "image_f1": "5/12",
+        "pixel_auroc": "7/12",
+        "pixel_f1": "8/12",
+        "aupro": "6/12"
+      },
+      "p_wilcoxon": {
+        "image_auroc": 0.4238,
+        "image_f1": 0.791,
+        "pixel_auroc": 0.9097,
+        "pixel_f1": 0.3394,
+        "aupro": 0.791
+      }
+    },
+    "Full (+XC) vs base": {
+      "mean_delta": {
+        "image_auroc": 2.07,
+        "image_f1": 1.78,
+        "pixel_auroc": 3.56,
+        "pixel_f1": 23.34,
+        "aupro": 2.41
+      },
+      "improved": {
+        "image_auroc": "6/12",
+        "image_f1": "7/12",
+        "pixel_auroc": "11/12",
+        "pixel_f1": "10/12",
+        "aupro": "9/12"
+      },
+      "p_wilcoxon": {
+        "image_auroc": 0.4697,
+        "image_f1": 0.2661,
+        "pixel_auroc": 0.021,
+        "pixel_f1": 0.0068,
+        "aupro": 0.0771
+      }
+    },
+    "MS+EC (strict, no DV) vs base": {
+      "mean_delta": {
+        "image_auroc": 2.62,
+        "image_f1": 1.52,
+        "pixel_auroc": 1.5,
+        "pixel_f1": 5.75,
+        "aupro": 5.57
+      },
+      "improved": {
+        "image_auroc": "8/12",
+        "image_f1": "8/12",
+        "pixel_auroc": "11/12",
+        "pixel_f1": "11/12",
+        "aupro": "11/12"
+      },
+      "p_wilcoxon": {
+        "image_auroc": 0.0342,
+        "image_f1": 0.2061,
+        "pixel_auroc": 0.0015,
+        "pixel_f1": 0.0024,
+        "aupro": 0.001
+      }
+    },
+    "Full \u2212DV vs base": {
+      "mean_delta": {
+        "image_auroc": 2.96,
+        "image_f1": 1.77,
+        "pixel_auroc": 4.28,
+        "pixel_f1": 24.4,
+        "aupro": 6.11
+      },
+      "improved": {
+        "image_auroc": "6/12",
+        "image_f1": "8/12",
+        "pixel_auroc": "11/12",
+        "pixel_f1": "10/12",
+        "aupro": "10/12"
+      },
+      "p_wilcoxon": {
+        "image_auroc": 0.2661,
+        "image_f1": 0.1294,
+        "pixel_auroc": 0.0034,
+        "pixel_f1": 0.0034,
+        "aupro": 0.0269
+      }
+    }
+  },
+  "latency_visa": {
+    "ms_base": 121.89377215988712,
+    "ms_tile": 479.5289228396403,
+    "ms_hr": 94.83004258278193,
+    "ms_xc": 22.27870285476458,
+    "n": 2114,
+    "ms_strict": 601.4226949995274,
+    "ms_full": 623.7013978542919
+  },
+  "dtype": "fp16",
+  "gpu": "Tesla T4"
+}

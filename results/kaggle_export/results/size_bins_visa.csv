@@ -1,0 +1,6 @@
+,aupro,aupro,aupro,aupro,aupro,pixel_f1,pixel_f1,pixel_f1,pixel_f1,pixel_f1
+config,+MS,Full (+XC),Full −DV,RADIOlogy (base),Strict (MS+DV+EC),+MS,Full (+XC),Full −DV,RADIOlogy (base),Strict (MS+DV+EC)
+bin,,,,,,,,,,
+0.0-0%,88.59,85.69,89.56,82.86,82.19,20.78,23.49,24.46,13.4,15.89
+0.5-2%,89.18,93.46,94.05,84.93,85.96,36.24,48.51,50.63,31.85,32.19
+2.0-100%,83.75,95.62,95.67,76.27,81.19,35.02,66.73,67.87,32.51,33.03
