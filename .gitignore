@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.npz
+*.zip
+data/
+VisA*/
+cache/
+.DS_Store
+Thumbs.db
+desktop.ini

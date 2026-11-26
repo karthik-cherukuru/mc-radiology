@@ -1,0 +1,15 @@
+torch>=2.3
+torchvision
+timm>=1.0
+einops>=0.7
+open_clip_torch>=2.24
+safetensors>=0.4
+huggingface_hub>=0.20
+transformers>=4.40
+numpy
+scipy
+scikit-learn
+pandas
+matplotlib
+pillow
+tqdm
