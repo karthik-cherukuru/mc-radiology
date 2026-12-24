@@ -45,11 +45,32 @@ Full tables (ablation, significance tests, defect-size breakdown, cost) are in [
 
 ## How to run
 
+### Kaggle / Google Colab
 1. Open the notebook on Kaggle (GPU T4, Internet on) or Google Colab (T4).
 2. Run the blocks in order. Block 1 clones the official RADIOlogy code and writes `mc_radiology.py` into it; Block 2 downloads VisA from its official link.
 3. Encoding all 2,162 VisA test images takes about 25 minutes on a T4 without the HR-896 control; scoring and statistics take about 15 minutes.
 
-`mc_radiology.py` must sit in the root of a clone of https://github.com/jacomof/RADIOlogy, because it imports the authors' modules.
+### Local setup
+`mc_radiology.py` must sit in the root of a clone of https://github.com/jacomof/RADIOlogy, because it imports the authors' modules (`src.*` and `scripts/zs_combine.py`):
+
+```bash
+git clone https://github.com/jacomof/RADIOlogy.git
+cd RADIOlogy
+git checkout 7c36e32be4910f9b1bccf588ec14fb40f779f74e
+pip install -r /path/to/mc-radiology/requirements.txt
+cp /path/to/mc-radiology/mc_radiology.py .
+```
+
+## Key hyperparameters (`mc_radiology.py`)
+
+| Constant | Value | Role |
+|---|---|---|
+| `W_MS` | `0.5` | C1 fusion weight between base (448 px) and tiled (896 px) maps |
+| `W_XC` | `0.5` | C3 fusion weight between language map and visual consensus map |
+| `XC_FRAC` | `0.3` | C3 fraction of closest other images averaged (MuSc default) |
+| `XC_CTX` | `3` | C3 local neighborhood size (`3×3`) for trunk token aggregation |
+| `TOP_FRAC` | `0.01` | C4 top pixel fraction (`1%`) averaged with global token margin |
+| `TEXT_GATE` | `0.016` / `0.014` | Foreground gate threshold for `industrial` / `clinical` domains |
 
 ## Code versions
 
