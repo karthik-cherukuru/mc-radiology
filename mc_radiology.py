@@ -35,7 +35,7 @@ import json
 import os
 import sys
 import time
-from typing import Dict, List, Optional, Sequence
+from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 import torch
@@ -84,10 +84,13 @@ TOP_FRAC = 0.01   # C4: top 1 % of pixels
 # Data: the 448 px image exactly as the paper, plus an n*448 px copy
 # --------------------------------------------------------------------------
 class TwoScaleDataset(Dataset):
+    """Dataset wrapper returning both the base (448 px) and high-res (hi px) views."""
+
     def __init__(self, root: str, category: str, base: int = 448, hi: int = 896,
                  limit: Optional[int] = None):
         self.ds = MVTecAD(root, category, train=False, img_size=base)
         n = len(self.ds)
+        # Uniformly subsample indices when `limit` is set for quick smoke tests.
         self.idx = (np.arange(n) if not limit or limit >= n
                     else np.unique(np.linspace(0, n - 1, limit).round().astype(int)))
         self.hi = T.Compose([T.Resize((hi, hi), interpolation=T.InterpolationMode.BICUBIC,
@@ -99,12 +102,14 @@ class TwoScaleDataset(Dataset):
     def __getitem__(self, j: int) -> dict:
         i = int(self.idx[j])
         item = self.ds[i]
-        item["image_hi"] = self.hi(Image.open(item["path"]).convert("RGB"))
+        with Image.open(item["path"]) as img:
+            item["image_hi"] = self.hi(img.convert("RGB"))
         item["ds_index"] = i
         return item
 
 
 def _collate(batch: List[dict]) -> dict:
+    """Collate base samples alongside stacked high-resolution tensors and indices."""
     out = collate_samples(batch)
     out["image_hi"] = torch.stack([b["image_hi"] for b in batch])
     out["ds_index"] = [b["ds_index"] for b in batch]
@@ -145,6 +150,7 @@ def radiology_pass(backbone, images, t_dirs, t_gate, cfg: BasisConfig,
     g = F.normalize(feats.clip_summary.float(), dim=-1)
     tok = None
     if want_tokens:
+        # Aggregate 3x3 local patch context and store in fp16 to save memory.
         tok = neighborhood_aggregate(feats.patch_tokens.float(), feats.grid, XC_CTX)
         tok = F.normalize(tok, dim=-1).half()
     return margin, g @ T_.t(), g @ t_gate.float(), tuple(feats.grid), tok
@@ -164,12 +170,14 @@ def cross_image_consensus(tokens: torch.Tensor, frac: float = XC_FRAC) -> torch.
     out = torch.empty(N, P, device=tokens.device)
     for i in range(N):
         best = (tokens[i] @ flat.t()).view(P, N, P).amax(-1).float()   # (P, N)
-        best[:, i] = -2.0                                               # drop self
+        # Mask self-similarity below [-1, 1] so image i is excluded from its own consensus.
+        best[:, i] = -2.0
         out[i] = (1.0 - best).topk(k, dim=1, largest=False).values.mean(1)
     return out
 
 
 def _sync(device: str) -> float:
+    """Synchronize CUDA before reading wall-clock time for accurate pass latencies."""
     if device.startswith("cuda"):
         torch.cuda.synchronize()
     return time.perf_counter()
@@ -227,7 +235,7 @@ def encode_category(backbone, root: str, category: str, out_dir: str, *,
             t3 = _sync(device)
             rec["m_hr"].append(mh.cpu().numpy())
             rec["im_hr"].append(sh.cpu().numpy())
-        if k > 0:                                    # first batch = warm-up
+        if k > 0:                                    # skip first batch (CUDA warm-up)
             timing["base"] += t1 - t0
             timing["tile"] += t2 - t1
             timing["hr"] += t3 - t2
@@ -269,27 +277,31 @@ def _fill(m: np.ndarray, fg: np.ndarray, exempt: np.ndarray) -> np.ndarray:
     return np.where(keep, m, m.min(1, keepdims=True))
 
 
-def _up(fields: np.ndarray, grid, size: int) -> torch.Tensor:
+def _up(fields: np.ndarray, grid: Tuple[int, int], size: int) -> torch.Tensor:
+    """Reshape patch fields (N, H*W) and bilinearly upsample to (N, size, size) on DEV."""
     x = torch.from_numpy(np.ascontiguousarray(fields, dtype=np.float32)).to(DEV)
     x = x.reshape(-1, 1, int(grid[0]), int(grid[1]))
     return F.interpolate(x, size=(size, size), mode="bilinear", align_corners=False)[:, 0]
 
 
 def _z(x: torch.Tensor) -> torch.Tensor:
+    """Z-score normalize a tensor across all elements (for cue fusion)."""
     return (x - x.mean()) / x.std().clamp_min(1e-8)
 
 
 def _zi(x: np.ndarray) -> np.ndarray:
+    """Z-score normalize a 1D numpy score array across the category."""
     return (x - x.mean()) / max(x.std(), 1e-8)
 
 
 def _top(maps: torch.Tensor, frac: float = TOP_FRAC) -> np.ndarray:
+    """Mean of the top `frac` pixels per map as a numpy array of shape (N,)."""
     k = max(1, int(frac * maps[0].numel()))
     return maps.flatten(1).topk(k, dim=1).values.mean(1).cpu().numpy()
 
 
 def category_maps(d: dict, cfg: dict, size: int = 518, sigma: float = 4.0,
-                  gate_thr: float = 0.016):
+                  gate_thr: float = 0.016) -> Tuple[torch.Tensor, np.ndarray]:
     """Return (maps (N,size,size) torch on DEV, image scores (N,) numpy) for one config.
 
     cfg keys: ms (C1), dv (C2), xc (C3), ec (C4), hi ('tile'|'hr'), fuse ('mean'|'max'),
@@ -317,17 +329,20 @@ def category_maps(d: dict, cfg: dict, size: int = 518, sigma: float = 4.0,
         return L, s_lang
     C = blur(_up(fill(d["cons"], d["fg_base"]), gb, size), sigma)
     s_vis = _top(C) if cfg.get("ec") else d["cons"].max(1)
+    # Z-score language and visual cues before combining because their scales differ.
     A = (1 - W_XC) * _z(L) + W_XC * _z(C)
     del L, C
     return A, (1 - W_XC) * _zi(s_lang) + W_XC * _zi(s_vis)
 
 
-def load_masks(root: str, category: str, idx: Sequence[int], size: int = 518):
+def load_masks(root: str, category: str, idx: Sequence[int], size: int = 518) -> list:
+    """Load ground-truth binary masks resized to `size` for cached sample indices."""
     ds = MVTecAD(root, category, train=False)
     return [ds.load_mask(int(i), size=size) for i in idx]
 
 
 def _pixel_metrics(maps: torch.Tensor, masks, sel=None) -> dict:
+    """Compute pixel-level metrics (AUROC, F1, AUPRO) over `sel` or all images."""
     acc = PixelAccumulator()
     for i in (range(len(masks)) if sel is None else sel):
         acc.add(maps[i].cpu().numpy(), masks[i])
@@ -336,6 +351,7 @@ def _pixel_metrics(maps: torch.Tensor, masks, sel=None) -> dict:
 
 def evaluate(npz_path: str, root: str, category: str, configs: Dict[str, dict],
              size: int = 518, masks=None) -> Dict[str, dict]:
+    """Evaluate all requested variant configs on a cached category .npz file."""
     d = dict(np.load(npz_path, allow_pickle=True))
     gate_thr = TEXT_GATE.get(str(d.get("states", "industrial")), 0.016)
     masks = masks if masks is not None else load_masks(root, category, d["idx"], size)
@@ -377,6 +393,7 @@ def evaluate_by_size(npz_path: str, root: str, category: str, configs: Dict[str,
 
 
 def latency(npz_paths: Sequence[str]) -> Dict[str, float]:
+    """Aggregate per-image latency (ms) across multiple cached category .npz files."""
     tot = {"base": 0.0, "tile": 0.0, "hr": 0.0, "xc": 0.0, "n_timed": 0, "n_all": 0}
     for p in npz_paths:
         t = json.loads(str(np.load(p, allow_pickle=True)["timing"]))
